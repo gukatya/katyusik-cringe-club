@@ -8,6 +8,7 @@ const eventDetails = {
 const russianExtra = {
   submitting: 'Сохраняем…',
   submitEdit: 'Сохранить изменения',
+  tgChat: 'Чат дня рождения',
   successMsg: 'Записано, молодец!',
   st_coming: 'Придёт', st_not_coming: 'Не придёт', st_maybe: 'Не знает',
   pf_yes: 'Да', pf_maybe: 'Возможно', pf_no: 'Нет',
@@ -100,6 +101,7 @@ const english = {
   questionComment: 'Anything else you want to tell the organizer?',
   errGlobal: "Couldn't save that. Please try again.",
   submit: 'Confirm my answer',
+  tgChat: 'Birthday chat',
   successMsg: 'Got it! See you in December.',
   editRsvp: 'Change my answer',
   admLabel: 'Organizer only',
