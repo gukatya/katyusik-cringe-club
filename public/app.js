@@ -217,6 +217,10 @@ function openForm() {
 /* ===== SUCCESS ===== */
 function showSuccess() {
   editing = false;
+  ['success-coming', 'success-maybe', 'success-not-coming'].forEach(id => { $(id).hidden = true; });
+  const map = { coming: 'success-coming', maybe: 'success-maybe', not_coming: 'success-not-coming' };
+  const blockId = map[existing && existing.status] || 'success-coming';
+  $(blockId).hidden = false;
   showView('success');
 }
 
