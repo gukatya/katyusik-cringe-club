@@ -14,7 +14,10 @@ const russianExtra = {
   pf_yes: 'Да', pf_maybe: 'Возможно', pf_no: 'Нет',
   ro_yes: 'Да', ro_gentle: 'Аккуратно', ro_no: 'Нет',
   s_total: 'Всего', s_coming: 'Придут', s_not_coming: 'Не придут', s_maybe: 'Не знают', s_perf: 'Выступают', s_roast: 'На прожарку',
-  f_all: 'Все', f_coming: 'Придут', f_not_coming: 'Не придут', f_maybe: 'Не знают', f_perf: 'Выступают', f_roast: 'Прожарка',
+  f_all: 'Все', f_coming: 'Придут', f_not_coming: 'Не придут', f_maybe: 'Не знают',
+  f_perf_yes: 'Да', f_perf_maybe: 'Возможно', f_perf_no: 'Нет',
+  f_roast_yes: 'Да', f_roast_gentle: 'Аккуратно', f_roast_no: 'Нет',
+  fg_attendance: 'Присутствие', fg_performance: 'Выступление', fg_roast: 'Прожарка',
   noEntries: 'Пока никто не ответил.',
   noMatch: 'Под этот фильтр никто не подходит.',
   loadError: 'Не удалось загрузить ответы. Обнови страницу.',
@@ -116,7 +119,10 @@ const english = {
   pf_yes: 'Yes', pf_maybe: 'Maybe', pf_no: 'No',
   ro_yes: 'Yes', ro_gentle: 'Gently', ro_no: 'No',
   s_total: 'Total', s_coming: 'Coming', s_not_coming: 'Not coming', s_maybe: 'Undecided', s_perf: 'Performing', s_roast: 'Roastable',
-  f_all: 'All', f_coming: 'Coming', f_not_coming: 'Not coming', f_maybe: 'Undecided', f_perf: 'Performing', f_roast: 'Roast',
+  f_all: 'All', f_coming: 'Coming', f_not_coming: 'Not coming', f_maybe: 'Undecided',
+  f_perf_yes: 'Yes', f_perf_maybe: 'Maybe', f_perf_no: 'No',
+  f_roast_yes: 'Yes', f_roast_gentle: 'Gentle', f_roast_no: 'No',
+  fg_attendance: 'Attendance', fg_performance: 'Performance', fg_roast: 'Roast',
   noEntries: 'No answers yet.',
   noMatch: 'Nobody matches this filter.',
   loadError: "Couldn't load answers. Refresh the page.",
@@ -279,15 +285,24 @@ form.addEventListener('change', (e) => { if (e.target.name === 'status') $('err-
 $('edit-rsvp').addEventListener('click', () => { openForm(); nameField.focus(); });
 
 /* ===== ORGANIZER ===== */
-const isPerf = (e) => e.performing === 'yes' || e.performing === 'maybe';
+const isPerf = (e) => e.performing === 'yes';
 const isRoast = (e) => e.roast === 'yes' || e.roast === 'gentle';
 const filters = [
   ['all', () => true],
   ['coming', (e) => e.status === 'coming'],
   ['not_coming', (e) => e.status === 'not_coming'],
   ['maybe', (e) => e.status === 'maybe'],
-  ['perf', isPerf],
-  ['roast', isRoast]
+  ['perf_yes', (e) => e.performing === 'yes'],
+  ['perf_maybe', (e) => e.performing === 'maybe'],
+  ['perf_no', (e) => e.performing === 'no'],
+  ['roast_yes', (e) => e.roast === 'yes'],
+  ['roast_gentle', (e) => e.roast === 'gentle'],
+  ['roast_no', (e) => e.roast === 'no'],
+];
+const filterGroups = [
+  ['fg_attendance', ['all', 'coming', 'not_coming', 'maybe']],
+  ['fg_performance', ['perf_yes', 'perf_maybe', 'perf_no']],
+  ['fg_roast', ['roast_yes', 'roast_gentle', 'roast_no']],
 ];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmtDate = (s) => s ? new Date(s).toLocaleDateString(language === 'en' ? 'en-GB' : 'ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '';
@@ -302,7 +317,11 @@ function renderAdmin() {
     ['s_roast', entries.filter(isRoast).length]
   ];
   $('admin-stats').innerHTML = stats.map(([k, n]) => `<div class="admin-stat"><strong>${n}</strong><span>${esc(t(k))}</span></div>`).join('');
-  $('admin-filters').innerHTML = filters.map(([k]) => `<button type="button" class="admin-filter" data-filter="${k}" aria-pressed="${k === filter}">${esc(t('f_' + k))}</button>`).join('');
+  $('admin-filters').innerHTML = filterGroups.map(([gk, keys]) =>
+    `<div class="filter-group"><span class="filter-group-label">${esc(t(gk))}</span>${
+      keys.map(k => `<button type="button" class="admin-filter" data-filter="${k}" aria-pressed="${k === filter}">${esc(t('f_' + k))}</button>`).join('')
+    }</div>`
+  ).join('');
 
   const test = (filters.find(([k]) => k === filter) || filters[0])[1];
   const rows = entries.filter(test).sort((a, b) => String(b.submitted_at || '').localeCompare(String(a.submitted_at || '')));
